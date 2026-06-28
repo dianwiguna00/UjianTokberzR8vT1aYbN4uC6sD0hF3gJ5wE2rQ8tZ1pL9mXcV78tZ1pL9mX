@@ -413,7 +413,13 @@ button:disabled{
 ========================= */
 
 const API_URL =
-"https://script.google.com/macros/s/AKfycbxxEbbMyvoZFVUuK4ZO1Lk3p7LFKK-grh85u62dnL-BNN27YRGUSDd53YHcQ8jfdnRL/exec";
+"https://script.google.com/macros/s/AKfycbySY9Lw_vf4C5ogg_713sKipyEfCREz0USvjj4G18QJXV8mP93cAViiJ7Lh5THReFf8LQ/exec";
+
+/* =========================
+   LOCK REQUEST
+========================= */
+
+let sedangProses = false;
 
 /* =========================
    CEK TOKEN
@@ -421,10 +427,11 @@ const API_URL =
 
 async function cekKode(){
 
+    // ✅ anti spam klik
+    if(sedangProses) return;
+
     const kodeInput =
-        document.getElementById(
-            "kodeInput"
-        );
+        document.getElementById("kodeInput");
 
     const kode =
         kodeInput.value
@@ -432,12 +439,11 @@ async function cekKode(){
         .toUpperCase();
 
     const tombol =
-        document.getElementById(
-            "btnMulai"
-        );
+        document.getElementById("btnMulai");
 
+    // =========================
     // VALIDASI INTERNET
-
+    // =========================
     if(!navigator.onLine){
 
         tampilPesan(
@@ -448,8 +454,9 @@ async function cekKode(){
         return;
     }
 
+    // =========================
     // VALIDASI INPUT
-
+    // =========================
     if(kode === ""){
 
         tampilPesan(
@@ -460,8 +467,10 @@ async function cekKode(){
         return;
     }
 
-    // LOADING
-
+    // =========================
+    // MULAI PROSES
+    // =========================
+    sedangProses = true;
     tombol.disabled = true;
 
     tampilPesan(
@@ -473,20 +482,17 @@ async function cekKode(){
 
         const response =
             await fetch(
-
                 API_URL +
-
                 "?kode=" +
-
                 encodeURIComponent(kode)
-
             );
 
         const data =
             await response.json();
 
+        // =========================
         // TOKEN BENAR
-
+        // =========================
         if(data.status){
 
             tampilPesan(
@@ -508,45 +514,63 @@ async function cekKode(){
 
         }
 
-        // TOKEN SALAH
-
+        // =========================
+        // TOKEN SALAH / KADALUARSA
+        // =========================
         else{
 
             tampilPesan(
-                "Token tidak sesuai.",
+                "Token salah atau sudah kadaluarsa.",
                 "error"
             );
 
             tombol.disabled = false;
+            sedangProses = false;
         }
 
     }
 
+    // =========================
+    // ERROR SERVER
+    // =========================
     catch(error){
 
         tampilPesan(
-            "Server error.",
+            "Server bermasalah.",
             "error"
         );
 
         tombol.disabled = false;
+        sedangProses = false;
     }
 
 }
+
+
+/* =========================
+   FORMAT INPUT OTOMATIS
+========================= */
+
+document
+.getElementById("kodeInput")
+.addEventListener("input", function(){
+
+    this.value =
+        this.value
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g,"");
+
+});
+
 
 /* =========================
    TAMPIL PESAN
 ========================= */
 
-function tampilPesan(
-    teks,
-    kelas
-){
+function tampilPesan(teks,kelas){
 
     const message =
-        document.getElementById(
-            "message"
-        );
+        document.getElementById("message");
 
     message.className =
         `message ${kelas}`;
@@ -554,8 +578,9 @@ function tampilPesan(
     message.innerHTML = teks;
 }
 
+
 /* =========================
-   ENTER
+   ENTER KEY
 ========================= */
 
 document
@@ -565,13 +590,12 @@ document
     function(e){
 
         if(e.key === "Enter"){
-
             cekKode();
-
         }
 
     }
 );
+
 
 /* =========================
    ONLINE OFFLINE
@@ -601,15 +625,14 @@ window.addEventListener(
         setTimeout(() => {
 
             document
-            .getElementById(
-                "message"
-            )
+            .getElementById("message")
             .innerHTML = "";
 
         },2000);
 
     }
 );
+
 
 /* =========================
    BLOK KLIK KANAN
@@ -618,11 +641,10 @@ window.addEventListener(
 document.addEventListener(
     "contextmenu",
     function(e){
-
         e.preventDefault();
-
     }
 );
+
 
 /* =========================
    BLOK INSPECT SEDERHANA
@@ -633,36 +655,12 @@ document.addEventListener(
     function(e){
 
         if(
-
-            e.key === "F12"
-
-            ||
-
-            (
-                e.ctrlKey &&
-                e.shiftKey &&
-                e.key === "I"
-            )
-
-            ||
-
-            (
-                e.ctrlKey &&
-                e.shiftKey &&
-                e.key === "J"
-            )
-
-            ||
-
-            (
-                e.ctrlKey &&
-                e.key === "U"
-            )
-
+            e.key === "F12" ||
+            (e.ctrlKey && e.shiftKey && e.key === "I") ||
+            (e.ctrlKey && e.shiftKey && e.key === "J") ||
+            (e.ctrlKey && e.key === "U")
         ){
-
             e.preventDefault();
-
         }
 
     }
